@@ -1,0 +1,14 @@
+{
+  "name": "tcmb-evds-client",
+  "version": "0.1.1",
+  "description": "Tiny zero-dependency client and CLI for the TCMB EVDS API. Bring your own free EVDS key.",
+  "type": "module",
+  "main": "lib/evds.mjs",
+  "bin": { "evds-get": "bin/evds.mjs" },
+  "files": ["lib", "bin", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "author": "Kutup Labs",
+  "keywords": ["tcmb", "evds", "turkey", "central-bank", "exchange-rate"]
+}

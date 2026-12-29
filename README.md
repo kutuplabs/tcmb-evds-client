@@ -20,6 +20,10 @@ EVDS_KEY=your_key npx github:kutuplabs/tcmb-evds-client --series TP.DK.USD.A --f
 
 Weekends and holidays come back as `null`, exactly as EVDS reports them. Add `--csv` for CSV.
 
+- EVDS dates an exchange rate by the day it takes effect: the USD rate announced on Friday 11 December is the 14 December row.
+- EVDS returns at most 1000 rows per request and does not say when it cuts older ones. This client keeps asking until your whole date range is read.
+- Daily and weekly dates are `DD-MM-YYYY`, monthly `2026-9`, yearly `2025`. `--frequency 5` gives monthly values, `8` yearly (averages for exchange rates).
+
 ## Install
 
 ```bash

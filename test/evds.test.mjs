@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { buildUrl, fetchSeries, toEvdsDate } from '../lib/evds.mjs';
 
 const ok = (body, status = 200) => async () => ({ ok: status < 400, status, json: async () => body });
@@ -52,4 +54,13 @@ test('fails loudly', async () => {
   await assert.rejects(fetchSeries(o, { key: 'K', fetchImpl: ok({}, 403) }), /rejected the key/);
   await assert.rejects(fetchSeries(o, { key: 'K', fetchImpl: ok({}, 400) }), /check the series code/);
   await assert.rejects(fetchSeries(o, { key: 'K', fetchImpl: ok({ items: [] }) }), /no observations/);
+});
+test('CLI: help and version need no key, a mistyped or missing option is named', () => {
+  const run = (...a) => spawnSync(process.execPath, [fileURLToPath(new URL('../bin/evds.mjs', import.meta.url)), ...a], { encoding: 'utf8', env: { ...process.env, EVDS_KEY: '' } });
+  for (const a of ['--help', '-h']) { assert.equal(run(a).status, 0); assert.match(run(a).stdout, /^Usage:/); }
+  assert.match(run('--version').stdout, /^\d+\.\d+\.\d+\n$/);
+  assert.match(run('--serie', 'X').stderr, /unknown option --serie /);
+  assert.match(run('--series', '--from', '2026-12-01').stderr, /--series needs a value/);
+  assert.match(run('--series', 'X').stderr, /missing --from, --to/);
+  assert.match(run('--series', 'X', '--from', '2026-12-01', '--to', '2026-12-02', '--csv').stderr, /key missing/);
 });

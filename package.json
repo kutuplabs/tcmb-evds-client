@@ -1,6 +1,6 @@
 {
   "name": "tcmb-evds-client",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Tiny zero-dependency client and CLI for the TCMB EVDS API. Bring your own free EVDS key.",
   "type": "module",
   "main": "lib/evds.mjs",

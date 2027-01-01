@@ -52,8 +52,16 @@ test('fails loudly', async () => {
   const o = { series: 'X', startDate: '2026-12-01', endDate: '2026-12-02' };
   await assert.rejects(fetchSeries(o, {}), /key missing/);
   await assert.rejects(fetchSeries(o, { key: 'K', fetchImpl: ok({}, 403) }), /rejected the key/);
-  await assert.rejects(fetchSeries(o, { key: 'K', fetchImpl: ok({}, 400) }), /check the series code/);
+  await assert.rejects(fetchSeries(o, { key: 'K', fetchImpl: ok({}, 400) }), /check the series codes/);
   await assert.rejects(fetchSeries(o, { key: 'K', fetchImpl: ok({ items: [] }) }), /no observations/);
+});
+test('a code EVDS leaves out is an error, a known series without data is not', async () => {
+  const o = { series: 'TP.A, TP.B', startDate: '2026-12-01', endDate: '2026-12-02' };
+  const f = (row) => ({ key: 'K', fetchImpl: ok({ items: [{ Tarih: '01-12-2026', ...row }] }) });
+  await assert.rejects(fetchSeries(o, f({ TP_A: '1' })), /does not know this series: TP\.B /);
+  assert.deepEqual(await fetchSeries(o, f({ TP_A: '1', TP_B: null })), [{ date: '01-12-2026', TP_A: 1, TP_B: null }]);
+  // Formula columns carry a suffix, and "ND" means no data.
+  assert.deepEqual(await fetchSeries({ ...o, formulas: '1-1' }, f({ 'TP_A-1': 'ND', 'TP_B-1': '0.5' })), [{ date: '01-12-2026', 'TP_A-1': null, 'TP_B-1': 0.5 }]);
 });
 test('CLI: help and version need no key, a mistyped or missing option is named', () => {
   const run = (...a) => spawnSync(process.execPath, [fileURLToPath(new URL('../bin/evds.mjs', import.meta.url)), ...a], { encoding: 'utf8', env: { ...process.env, EVDS_KEY: '' } });

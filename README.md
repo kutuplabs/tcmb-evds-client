@@ -6,7 +6,7 @@ Tiny, zero-dependency Node client and CLI for the Central Bank of Türkiye (TCMB
 **You bring your own free EVDS key** (EVDS profile page). The key is sent only to evds3.tcmb.gov.tr and never stored.
 
 ```bash
-EVDS_KEY=your_key npx github:kutuplabs/tcmb-evds-client --series TP.DK.USD.A --from 2026-12-14 --to 2026-12-15
+EVDS_KEY=your_key npx tcmb-evds-client --series TP.DK.USD.A --from 2026-12-14 --to 2026-12-15
 ```
 
 ## Sample output
@@ -30,7 +30,7 @@ Weekends and holidays come back as `null`, exactly as EVDS reports them. Add `--
 ## Install
 
 ```bash
-npm install github:kutuplabs/tcmb-evds-client
+npm install tcmb-evds-client
 ```
 
 ## Use from code
